@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="logo.png" />
+  <title>Legends School & Kindergarten — SMS</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginView" class="login-wrapper">
+    <div class="lang-bar">
+      <button type="button" class="lang-btn active" onclick="setLanguage('ar')">عربي</button>
+      <button type="button" class="lang-btn" onclick="setLanguage('ku')">كردي</button>
+      <button type="button" class="lang-btn" onclick="setLanguage('en')">English</button>
+    </div>
+
+    <div class="card-box" style="text-align:center;">
+      <img
+        src="logo.png"
+        alt="Legends Logo"
+        class="school-logo-login"
+        onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2296%22 viewBox=%220 0 96 96%22><rect width=%2296%22 height=%2296%22 rx=%2218%22 fill=%22%232563eb%22/><text x=%2248%22 y=%2256%22 font-size=%2222%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>LEGENDS</text></svg>';"
+      />
+      <h1 id="loginSchoolName" class="login-title">Legends School & Kindergarten</h1>
+      <p id="loginSchoolSub" class="login-sub">Private School & Kindergarten • Erbil - Iraq</p>
+    </div>
+
+    <div class="card-box">
+      <h3 id="loginHeading" style="margin-top:0;">تسجيل الدخول</h3>
+      <form id="loginForm">
+        <div class="field">
+          <label id="lblUsername" for="loginUser">اسم المستخدم</label>
+          <input type="text" id="loginUser" required />
+        </div>
+        <div class="field">
+          <label id="lblPassword" for="loginPass">كلمة المرور</label>
+          <input type="password" id="loginPass" required />
+        </div>
+        <button id="loginSubmitBtn" type="submit" class="btn-primary" style="width:100%;">دخول</button>
+      </form>
+      <p id="loginError" style="color:#dc2626;font-size:13px;margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <!-- الواجهة الرئيسية للنظام -->
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar no-print">
+      <div style="text-align:center;margin-bottom:10px;">
+        <img
+          src="logo.png"
+          alt="Legends Logo"
+          class="school-logo-side"
+          onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2272%22 height=%2272%22 viewBox=%220 0 72 72%22><rect width=%2272%22 height=%2272%22 rx=%2214%22 fill=%22%232563eb%22/><text x=%2236%22 y=%2242%22 font-size=%2214%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>LEGENDS</text></svg>';"
+        />
+        <div style="font-weight:800;margin-top:4px;">LEGENDS</div>
+      </div>
+
+      <div id="navTitleLabel" style="font-size:12px;color:#64748b;font-weight:700;margin-bottom:8px;">القائمة الرئيسية</div>
+      <div id="navButtons"></div>
+
+      <hr style="border:0;border-top:1px solid #e2e8f0;margin:14px 0;" />
+      <div class="field">
+        <label id="lblYear" for="yearSelect">العام الدراسي</label>
+        <select id="yearSelect" onchange="refreshCurrentSection()"></select>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="top-bar">
+        <div>
+          <strong id="currentUserBadge">👤 admin</strong><br />
+          <span id="currentRoleBadge" style="font-size:12px;color:#64748b;"></span>
+          <button id="logoutBtn" type="button" class="btn-secondary" style="margin-inline-start:10px;padding:4px 10px;font-size:12px;" onclick="logout()">تسجيل الخروج</button>
+        </div>
+
+        <div class="lang-bar" style="margin:0;min-width:220px;">
+          <button type="button" class="lang-btn" onclick="setLanguage('en')">English</button>
+          <button type="button" class="lang-btn" onclick="setLanguage('ar')">عربي</button>
+          <button type="button" class="lang-btn" onclick="setLanguage('ku')">كردي</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;text-align:end;">
+          <div>
+            <div id="topSchoolName" style="font-weight:800;font-size:17px;">Legends School & Kindergarten</div>
+            <div id="topSchoolSub" style="font-size:12px;color:#64748b;">Private School & Kindergarten • Erbil - Iraq</div>
+          </div>
+          <img
+            src="logo.png"
+            alt="Logo"
+            style="width:44px;height:44px;object-fit:contain;border-radius:10px;border:1px solid #e2e8f0;background:#fff;padding:3px;"
+            onerror="this.style.display='none';"
+          />
+        </div>
+      </header>
+
+      <section id="contentArea"></section>
+    </main>
+  </div>
+
+  <script src="translations.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

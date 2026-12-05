@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legends — نظام إدارة المدارس ورياض الأطفال المتكامل</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body dir="rtl">
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-header">
+        <img src="logo.png" alt="Legends Logo" class="brand-logo" onerror="this.style.display='none'" />
+        <h1 id="loginTitle">Legends</h1>
+        <p id="loginSubtitle">نظام إدارة المدارس ورياض الأطفال</p>
+      </div>
+
+      <div class="lang-switch-bar" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="ar" onclick="switchLanguage('ar')">العربية</button>
+        <button type="button" class="lang-btn" data-lang="ku" onclick="switchLanguage('ku')">کوردی</button>
+        <button type="button" class="lang-btn" data-lang="en" onclick="switchLanguage('en')">English</button>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label id="lblUsername" for="usernameInput">اسم المستخدم</label>
+          <input id="usernameInput" type="text" placeholder="admin" required />
+        </div>
+        <div class="form-group">
+          <label id="lblPassword" for="passwordInput">كلمة المرور</label>
+          <input id="passwordInput" type="password" placeholder="••••••••" required />
+        </div>
+        <div class="form-group">
+          <label id="lblRoleSelect" for="roleSelect">الصلاحية / الدور</label>
+          <select id="roleSelect">
+            <option value="admin" id="optRoleAdmin">مدير النظام (Admin)</option>
+            <option value="accountant" id="optRoleAccountant">محاسب (Accountant)</option>
+            <option value="teacher" id="optRoleTeacher">معلم / سكرتارية (Staff)</option>
+          </select>
+        </div>
+        <button id="loginSubmitBtn" type="submit" class="btn btn-primary full-width">تسجيل الدخول</button>
+        <p id="loginHint" class="helper-text">بيانات الدخول السريع: اسم المستخدم <strong>admin</strong> وكلمة المرور <strong>1234</strong></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- الواجهة الرئيسية الكاملة للنظام -->
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <img src="logo.png" alt="Legends Logo" class="sidebar-logo" onerror="this.style.display='none'" />
+          <div>
+            <div class="sidebar-title">Legends</div>
+            <div id="sidebarRoleLabel" class="sidebar-subtitle">مدير النظام</div>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Main Navigation">
+          <button type="button" class="nav-item active" data-section="dashboard" onclick="openSection('dashboard')">
+            <span id="navDashboard">اللوحة الرئيسية</span>
+          </button>
+          <button type="button" class="nav-item" data-section="students" onclick="openSection('students')">
+            <span id="navStudents">الطلاب وأولياء الأمور</span>
+          </button>
+          <button type="button" class="nav-item" data-section="teachers" onclick="openSection('teachers')">
+            <span id="navTeachers">المعلمون والموظفون</span>
+          </button>
+          <button type="button" class="nav-item" data-section="attendance" onclick="openSection('attendance')">
+            <span id="navAttendance">الحضور والغياب</span>
+          </button>
+          <button type="button" class="nav-item" data-section="exams" onclick="openSection('exams')">
+            <span id="navExams">الامتحانات والدرجات</span>
+          </button>
+          <button type="button" class="nav-item" data-section="fees" onclick="openSection('fees')">
+            <span id="navFees">الرسوم والدفعات</span>
+          </button>
+          <button type="button" class="nav-item" data-section="expenses" onclick="openSection('expenses')">
+            <span id="navExpenses">الميزانية والمصروفات</span>
+          </button>
+          <button type="button" class="nav-item" data-section="certificates" onclick="openSection('certificates')">
+            <span id="navCertificates">الشهادات</span>
+          </button>
+          <button type="button" class="nav-item" data-section="reports" onclick="openSection('reports')">
+            <span id="navReports">التقارير والتصدير</span>
+          </button>
+          <button type="button" class="nav-item" data-section="settings" onclick="openSection('settings')">
+            <span id="navSettings">قاعدة البيانات والنسخ الاحتياطي</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="lang-switch-bar compact">
+          <button type="button" class="lang-btn active" data-lang="ar" onclick="switchLanguage('ar')">العربية</button>
+          <button type="button" class="lang-btn" data-lang="ku" onclick="switchLanguage('ku')">کوردی</button>
+          <button type="button" class="lang-btn" data-lang="en" onclick="switchLanguage('en')">English</button>
+        </div>
+        <button id="logoutBtn" type="button" class="btn btn-outline full-width" onclick="logoutSystem()">تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="activeSectionTitle">اللوحة الرئيسية</h2>
+          <p id="academicYearBadgeText" class="muted-small">السنة الدراسية: 2026 - 2027</p>
+        </div>
+        <div class="topbar-actions">
+          <span id="activeLangBadge" class="badge">اللغة: العربية</span>
+          <span id="dbStatusBadge" class="badge badge-soft">الوضع: بيانات تجريبية</span>
+          <span id="activeRoleBadge" class="badge badge-role">الدور: مدير النظام</span>
+        </div>
+      </header>
+
+      <!-- شريط البحث الموحد للأقسام الأربعة (الحضور والغياب، الامتحانات والدرجات، الرسوم والدفعات، الشهادات) -->
+      <section id="unifiedSearchCard" class="card search-card hidden" aria-label="Unified Search Box">
+        <h3 id="searchBoxTitle">🔍 بحث بالاسم أو الهاتف أو المرحلة أو الصف</h3>
+        <div class="search-grid">
+          <div class="form-group">
+            <label id="lblSearchName" for="searchName">الاسم الثلاثي</label>
+            <input id="searchName" type="text" placeholder="مثال: لينا ماهر" />
+          </div>
+          <div class="form-group">
+            <label id="lblSearchPhone" for="searchPhone">رقم الهاتف</label>
+            <input id="searchPhone" type="text" placeholder="0750..." />
+          </div>
+          <div class="form-group">
+            <label id="lblSearchStage" for="searchStage">المراحل والصفوف</label>
+            <select id="searchStage">
+              <option id="optStageAll" value="">الكل</option>
+              <option id="optStageKG" value="روضة">روضة</option>
+              <option id="optStagePrimary" value="ابتدائي">ابتدائي</option>
+              <option id="optStageIntermediate" value="متوسط">متوسط</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label id="lblSearchGrade" for="searchGrade">الصف</label>
+            <input id="searchGrade" type="text" placeholder="مثال: الأول" />
+          </div>
+        </div>
+        <div class="search-actions">
+          <button id="btnSearchExec" type="button" class="btn btn-primary" onclick="applyCurrentSectionSearch()">🔍 بحث</button>
+          <button id="btnSearchReset" type="button" class="btn btn-secondary" onclick="resetCurrentSectionSearch()">الكل</button>
+          <button id="btnExportCurrentCsv" type="button" class="btn btn-secondary" onclick="exportCurrentSectionCsv()">📊 تصدير Excel/CSV</button>
+          <button id="btnPrintCurrentView" type="button" class="btn btn-secondary" onclick="window.print()">🖨️ طباعة / PDF</button>
+        </div>
+      </section>
+
+      <!-- قسم 0: اللوحة الرئيسية -->
+      <section id="sec-dashboard" class="section-panel">
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <div id="kpiStudentsLabel" class="kpi-label">إجمالي الطلاب</div>
+            <div id="kpiStudentsValue" class="kpi-value">0</div>
+          </div>
+          <div class="card kpi-card">
+            <div id="kpiAttendanceLabel" class="kpi-label">نسبة الحضور اليوم</div>
+            <div id="kpiAttendanceValue" class="kpi-value">0%</div>
+          </div>
+          <div class="card kpi-card">
+            <div id="kpiFeesLabel" class="kpi-label">إجمالي الرسوم المقبوضة</div>
+            <div id="kpiFeesValue" class="kpi-value">0</div>
+          </div>
+          <div class="card kpi-card">
+            <div id="kpiExpensesLabel" class="kpi-label">إجمالي المصروفات</div>
+            <div id="kpiExpensesValue" class="kpi-value">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 id="recentActivityTitle">ملخص سريع للنظام</h3>
+          <p id="recentActivityDesc" class="muted-small">يمكنك التنقل بين الأقسام من القائمة الجانبية، والبحث في الحضور والامتحانات والرسوم والشهادات، وتصدير التقارير، وإدارة النسخ الاحتياطية وربط Supabase.</p>
+        </div>
+      </section>
+
+      <!-- قسم: الطلاب وأولياء الأمور -->
+      <section id="sec-students" class="card section-panel hidden">
+        <div class="panel-header">
+          <h3 id="panelStudentsTitle">سجل الطلاب وأولياء الأمور</h3>
+        </div>
+        <form id="addStudentForm" class="inline-form-grid">
+          <input id="stuName" type="text" placeholder="الاسم الثلاثي للطالب" required />
+          <input id="stuParent" type="text" placeholder="اسم ولي الأمر" required />
+          <input id="stuPhone" type="text" placeholder="رقم الهاتف" required />
+          <select id="stuStage">
+            <option value="روضة">روضة</option>
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="متوسط">متوسط</option>
+          </select>
+          <input id="stuGrade" type="text" placeholder="الصف (مثال: الأول)" required />
+          <button id="btnAddStudent" type="submit" class="btn btn-primary">+ إضافة طالب</button>
+        </form>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>الرقم</th>
+                <th>الاسم الثلاثي</th>
+                <th>ولي الأمر</th>
+                <th>رقم الهاتف</th>
+                <th>المرحلة</th>
+                <th>الصف</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- قسم: المعلمون والموظفون -->
+      <section id="sec-teachers" class="card section-panel hidden">
+        <div class="panel-header">
+          <h3 id="panelTeachersTitle">المعلمون والموظفون</h3>
+        </div>
+        <form id="addTeacherForm" class="inline-form-grid">
+          <input id="tchName" type="text" placeholder="اسم المعلم / الموظف" required />
+          <input id="tchRole" type="text" placeholder="التخصص / المسمى الوظيفي" required />
+          <input id="tchPhone" type="text" placeholder="رقم الهاتف" required />
+          <input id="tchStage" type="text" placeholder="المرحلة / القسم" required />
+          <button id="btnAddTeacher" type="submit" class="btn btn-primary">+ إضافة عضو</button>
+        </form>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>الرقم</th>
+                <th>الاسم</th>
+                <th>الدور / التخصص</th>
+                <th>رقم الهاتف</th>
+                <th>المرحلة / القسم</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="teachersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- قسم 1: الحضور والغياب -->
+      <section id="sec-attendance" class="card section-panel hidden">
+        <div class="panel-header">
+          <h3 id="panelAttendanceTitle">سجل الحضور والغياب</h3>
+        </div>
+        <form id="addAttendanceForm" class="inline-form-grid">
+          <input id="attName" type="text" placeholder="الاسم الثلاثي" required />
+          <input id="attPhone" type="text" placeholder="رقم الهاتف" required />
+          <select id="attStage">
+            <option value="روضة">روضة</option>
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="متوسط">متوسط</option>
+          </select>
+          <input id="attGrade" type="text" placeholder="الصف" required />
+          <select id="attStatus">
+            <option value="حاضر">حاضر</option>
+            <option value="غائب">غائب</option>
+            <option value="متأخر">متأخر</option>
+          </select>
+          <input id="attDate" type="date" value="2026-12-06" required />
+          <button type="submit" class="btn btn-primary">+ تسجيل حضور</button>
+        </form>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>الرقم</th>
+                <th>الاسم الثلاثي</th>
+                <th>رقم الهاتف</th>
+                <th>المرحلة</th>
+                <th>الصف</th>
+                <th>الحالة</th>
+                <th>التاريخ</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- قسم 2: الامتحانات والدرجات -->
+      <section id="sec-exams" class="card section-panel hidden">
+        <div class="panel-header">
+          <h3 id="panelExamsTitle">نتائج الامتحانات والدرجات</h3>
+        </div>
+        <form id="addExamForm" class="inline-form-grid">
+          <input id="exmName" type="text" placeholder="الاسم الثلاثي" required />
+          <input id="exmPhone" type="text" placeholder="رقم الهاتف" required />
+          <select id="exmStage">
+            <option value="روضة">روضة</option>
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="متوسط">متوسط</option>
+          </select>
+          <input id="exmGrade" type="text" placeholder="الصف" required />
+          <input id="exmSubject" type="text" placeholder="المادة" required />
+          <input id="exmScore" type="text" placeholder="الدرجة (مثال: 95/100)" required />
+          <button type="submit" class="btn btn-primary">+ حفظ الدرجة</button>
+        </form>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>الرقم</th>
+                <th>الاسم الثلاثي</th>
+                <th>رقم الهاتف</th>
+                <th>المرحلة</th>
+                <th>الصف</th>
+                <th>المادة</th>
+                <th>الدرجة</th>
+              </tr>
+            </thead>
+            <tbody id="examsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- قسم 3: الرسوم والدفعات -->
+      <section id="sec-fees" class="card section-panel hidden">
+        <div class="panel-header">
+          <h3 id="panelFeesTitle">الرسوم والدفعات والإيصالات</h3>
+        </div>
+        <form id="addFeeForm" class="inline-form-grid">
+          <input id="feeName" type="text" placeholder="الاسم الثلاثي" required />
+          <input id="feePhone" type="text" placeholder="رقم الهاتف" required />
+          <select id="feeStage">
+            <option value="روضة">روضة</option>
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="متوسط">متوسط</option>
+          </select>
+          <input id="feeGrade" type="text" placeholder="الصف" required />
+          <input id="feeReceipt" type="text" placeholder="رقم الوصل (تلقائي إذا تُرك فارغاً)" />
+          <input id="feeAmount" type="number" placeholder="المبلغ" required />
+          <input id="feeNote" type="text" placeholder="الملاحظة / القسط" />
+          <button type="submit" class="btn btn-primary">🧾 تسجيل الدفعة وإصدار إيصال</button>
+        </form>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>الرقم</th>
+                <th>الاسم الثلاثي</th>
+                <th>رقم الهاتف</th>
+                <th>المرحلة</th>
+                <th>الصف</th>
+                <th>رقم الوصل</th>
+                <th>المبلغ</th>
+                <th>الملاحظة</th>
+              </tr>
+            </thead>
+            <tbody id="feesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- قسم: الميزانية والمصروفات -->
+      <section id="sec-expenses" class="card section-panel hidden">
+        <div class="panel-header">
+          <h3 id="panelExpensesTitle">ميزانية السنة الدراسية والمصروفات</h3>
+        </div>
+        <form id="addExpenseForm" class="inline-form-grid">
+          <input id="expTitle" type="text" placeholder="بيان المصروف / البند" required />
+          <input id="expAmount" type="number" placeholder="المبلغ" required />
+          <input id="expDate" type="date" value="2026-12-06" required />
+          <input id="expNote" type="text" placeholder="ملاحظات" />
+          <button type="submit" class="btn btn-danger">+ تسجيل المصروف</button>
+        </form>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>الرقم</th>
+                <th>البيان</th>
+                <th>المبلغ</th>
+                <th>التاريخ</th>
+                <th>الملاحظة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="expensesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- قسم 4: الشهادات -->
+      <section id="sec-certificates" class="card section-panel hidden">
+        <div class="panel-header">
+          <h3 id="panelCertsTitle">إصدار ومتابعة الشهادات</h3>
+        </div>
+        <form id="addCertForm" class="inline-form-grid">
+          <input id="crtName" type="text" placeholder="الاسم الثلاثي" required />
+          <input id="crtPhone" type="text" placeholder="رقم الهاتف" required />
+          <select id="crtStage">
+            <option value="روضة">روضة</option>
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="متوسط">متوسط</option>
+          </select>
+          <input id="crtGrade" type="text" placeholder="الصف" required />
+          <input id="crtType" type="text" placeholder="نوع الشهادة" required />
+          <select id="crtState">
+            <option value="جاهزة">جاهزة</option>
+            <option value="قيد الطباعة">قيد الطباعة</option>
+            <option value="مسلمة">مسلمة</option>
+          </select>
+          <button type="submit" class="btn btn-primary">+ إصدار شهادة</button>
+        </form>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>الرقم</th>
+                <th>الاسم الثلاثي</th>
+                <th>رقم الهاتف</th>
+                <th>المرحلة</th>
+                <th>الصف</th>
+                <th>نوع الشهادة</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="certificatesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- قسم: التقارير والتصدير -->
+      <section id="sec-reports" class="card section-panel hidden">
+        <div class="panel-header">
+          <h3 id="panelReportsTitle">التقارير اليومية والشهرية والسنوية والتصدير</h3>
+        </div>
+        <div class="search-actions">
+          <button type="button" class="btn btn-primary" onclick="exportAllDataCsv()">📊 تصدير جميع البيانات (CSV/Excel)</button>
+          <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ طباعة / حفظ تقرير PDF</button>
+        </div>
+        <div id="reportsSummaryBox" class="report-summary-grid"></div>
+      </section>
+
+      <!-- قسم: قاعدة البيانات والنسخ الاحتياطي وSupabase -->
+      <section id="sec-settings" class="card section-panel hidden">
+        <div class="panel-header">
+          <h3 id="panelSettingsTitle">ربط Supabase والنسخ الاحتياطي والاستعادة</h3>
+        </div>
+
+        <div class="db-config-grid">
+          <div class="form-group">
+            <label for="supabaseUrlInput">Supabase Project URL</label>
+            <input id="supabaseUrlInput" type="text" placeholder="https://xxxx.supabase.co" />
+          </div>
+          <div class="form-group">
+            <label for="supabaseAnonKeyInput">Supabase Anon Key</label>
+            <input id="supabaseAnonKeyInput" type="password" placeholder="eyJhbGciOi..." />
+          </div>
+        </div>
+
+        <div class="search-actions">
+          <button type="button" class="btn btn-primary" onclick="connectAndLoadSupabase()">🔗 حفظ وجلب من Supabase</button>
+          <button type="button" class="btn btn-secondary" onclick="useDemoDataset()">استخدام البيانات الجاهزة</button>
+          <button type="button" class="btn btn-secondary" onclick="downloadBackupJson()">💾 تحميل نسخة احتياطية (JSON)</button>
+          <label class="btn btn-secondary file-upload-btn">
+            ♻️ استعادة نسخة احتياطية
+            <input id="restoreBackupInput" type="file" accept=".json,application/json" class="hidden" onchange="restoreBackupJson(event)" />
+          </label>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="translations.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -2228,3 +2228,490 @@ applyLanguage();
 if (window.location.hash && window.location.hash.includes("type=recovery")) {
   showRecoveryResetBox("");
 }
+/* ============================================================================
+   نظام البحث الموحّد (اسم الطالب، رقم الهاتف، المرحلة، الصف)
+   الأقسام المشمولة:
+   1. الحضور والغياب (attendance)
+   2. الامتحانات والدرجات (exams)
+   3. الرسوم والدفعات (fees)
+   4. الشهادات (certificates)
+   ============================================================================ */
+
+(function () {
+  "use strict";
+
+  const UNIFIED_SEARCH_SECTIONS = [
+    {
+      key: "attendance",
+      selectors: [
+        "#attendanceSection",
+        "#attendance-section",
+        "#attendanceTab",
+        "#attendance-tab",
+        "[data-section='attendance']",
+        "[data-tab='attendance']",
+        "#attendance"
+      ]
+    },
+    {
+      key: "exams",
+      selectors: [
+        "#examsSection",
+        "#exams-section",
+        "#gradesSection",
+        "#grades-section",
+        "#examsTab",
+        "#gradesTab",
+        "[data-section='exams']",
+        "[data-section='grades']",
+        "[data-tab='exams']",
+        "[data-tab='grades']",
+        "#exams",
+        "#grades"
+      ]
+    },
+    {
+      key: "fees",
+      selectors: [
+        "#feesSection",
+        "#fees-section",
+        "#paymentsSection",
+        "#payments-section",
+        "#feesTab",
+        "#paymentsTab",
+        "[data-section='fees']",
+        "[data-section='payments']",
+        "[data-tab='fees']",
+        "[data-tab='payments']",
+        "#fees",
+        "#payments"
+      ]
+    },
+    {
+      key: "certificates",
+      selectors: [
+        "#certificatesSection",
+        "#certificates-section",
+        "#certificatesTab",
+        "[data-section='certificates']",
+        "[data-tab='certificates']",
+        "#certificates"
+      ]
+    }
+  ];
+
+  const sectionState = {
+    attendance: { query: "", stage: "all", className: "all" },
+    exams: { query: "", stage: "all", className: "all" },
+    fees: { query: "", stage: "all", className: "all" },
+    certificates: { query: "", stage: "all", className: "all" }
+  };
+
+  function safeStr(val) {
+    return val === null || val === undefined ? "" : String(val).trim();
+  }
+
+  function escapeHtml(str) {
+    return safeStr(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function resolveStudentObject(item) {
+    if (!item || typeof item !== "object") return {};
+    if (item.student && typeof item.student === "object") return item.student;
+    if (item.students && typeof item.students === "object") return item.students;
+
+    const allStudents = Array.isArray(window.students) ? window.students : [];
+    const sid = item.student_id || item.studentId || item.sid || null;
+    const sname = safeStr(item.student_name || item.studentName || item.full_name || "").toLowerCase();
+
+    if (sid !== null && sid !== undefined && sid !== "") {
+      const foundById = allStudents.find((s) => String(s.id) === String(sid) || String(s.student_id) === String(sid));
+      if (foundById) return foundById;
+    }
+
+    if (sname) {
+      const foundByName = allStudents.find((s) =>
+        safeStr(s.full_name || s.name || s.student_name).toLowerCase() === sname
+      );
+      if (foundByName) return foundByName;
+    }
+
+    return item;
+  }
+
+  function extractRecordFields(item) {
+    const rec = item && typeof item === "object" ? item : {};
+    const stu = resolveStudentObject(rec);
+
+    const studentName = safeStr(
+      rec.student_name ||
+      rec.studentName ||
+      rec.full_name ||
+      stu.full_name ||
+      stu.name ||
+      stu.student_name ||
+      ""
+    );
+
+    const phone = safeStr(
+      rec.phone ||
+      rec.parent_phone ||
+      rec.guardian_phone ||
+      rec.mobile ||
+      rec.tel ||
+      stu.phone ||
+      stu.parent_phone ||
+      stu.guardian_phone ||
+      stu.mobile ||
+      ""
+    );
+
+    const stage = safeStr(
+      rec.stage ||
+      rec.level ||
+      rec.grade_level ||
+      rec.stage_name ||
+      stu.stage ||
+      stu.level ||
+      stu.grade_level ||
+      stu.stage_name ||
+      ""
+    );
+
+    const className = safeStr(
+      rec.class_name ||
+      rec.className ||
+      rec.class ||
+      rec.grade ||
+      rec.section_name ||
+      rec.classroom ||
+      stu.class_name ||
+      stu.class ||
+      stu.grade ||
+      stu.section_name ||
+      stu.classroom ||
+      ""
+    );
+
+    return { studentName, phone, stage, className };
+  }
+
+  function matchesRecord(item, filters) {
+    const f = filters || {};
+    const q = safeStr(f.query).toLowerCase();
+    const stg = safeStr(f.stage).toLowerCase();
+    const cls = safeStr(f.className).toLowerCase();
+
+    const fields = extractRecordFields(item);
+    const recStage = fields.stage.toLowerCase();
+    const recClass = fields.className.toLowerCase();
+    const recName = fields.studentName.toLowerCase();
+    const recPhone = fields.phone.toLowerCase();
+
+    if (stg && stg !== "all" && recStage !== stg) {
+      return false;
+    }
+
+    if (cls && cls !== "all" && recClass !== cls) {
+      return false;
+    }
+
+    if (!q) {
+      return true;
+    }
+
+    return (
+      recName.includes(q) ||
+      recPhone.includes(q) ||
+      recStage.includes(q) ||
+      recClass.includes(q)
+    );
+  }
+
+  function filterSectionData(records, sectionKey) {
+    const list = Array.isArray(records) ? records : [];
+    const filters = sectionState[sectionKey] || { query: "", stage: "all", className: "all" };
+    return list.filter((item) => matchesRecord(item, filters));
+  }
+
+  function getSectionSourceArray(sectionKey) {
+    if (sectionKey === "attendance") {
+      return Array.isArray(window.attendanceRecords)
+        ? window.attendanceRecords
+        : Array.isArray(window.attendance)
+        ? window.attendance
+        : [];
+    }
+    if (sectionKey === "exams") {
+      return Array.isArray(window.examGradesRecords)
+        ? window.examGradesRecords
+        : Array.isArray(window.grades)
+        ? window.grades
+        : Array.isArray(window.exams)
+        ? window.exams
+        : [];
+    }
+    if (sectionKey === "fees") {
+      return Array.isArray(window.feePaymentsRecords)
+        ? window.feePaymentsRecords
+        : Array.isArray(window.payments)
+        ? window.payments
+        : Array.isArray(window.fees)
+        ? window.fees
+        : [];
+    }
+    if (sectionKey === "certificates") {
+      return Array.isArray(window.certificatesRecords)
+        ? window.certificatesRecords
+        : Array.isArray(window.certificates)
+        ? window.certificates
+        : [];
+    }
+    return [];
+  }
+
+  function callSectionRenderIfExists(sectionKey, filteredData) {
+    if (sectionKey === "attendance" && typeof window.renderAttendance === "function") {
+      window.renderAttendance(filteredData);
+      return true;
+    }
+    if (sectionKey === "exams") {
+      if (typeof window.renderGradesOrExams === "function") {
+        window.renderGradesOrExams(filteredData);
+        return true;
+      }
+      if (typeof window.renderGrades === "function") {
+        window.renderGrades(filteredData);
+        return true;
+      }
+      if (typeof window.renderExams === "function") {
+        window.renderExams(filteredData);
+        return true;
+      }
+    }
+    if (sectionKey === "fees") {
+      if (typeof window.renderFeesAndPayments === "function") {
+        window.renderFeesAndPayments(filteredData);
+        return true;
+      }
+      if (typeof window.renderPayments === "function") {
+        window.renderPayments(filteredData);
+        return true;
+      }
+      if (typeof window.renderFees === "function") {
+        window.renderFees(filteredData);
+        return true;
+      }
+    }
+    if (sectionKey === "certificates" && typeof window.renderCertificates === "function") {
+      window.renderCertificates(filteredData);
+      return true;
+    }
+    return false;
+  }
+
+  function filterDomRowsFallback(containerEl, filters) {
+    if (!containerEl) return;
+    const q = safeStr(filters.query).toLowerCase();
+    const stg = safeStr(filters.stage).toLowerCase();
+    const cls = safeStr(filters.className).toLowerCase();
+
+    const rows = containerEl.querySelectorAll("table tbody tr");
+    rows.forEach((tr) => {
+      if (tr.closest(".unified-search-bar")) return;
+      const rowText = safeStr(tr.textContent).toLowerCase();
+      const matchQ = !q || rowText.includes(q);
+      const matchStg = !stg || stg === "all" || rowText.includes(stg);
+      const matchCls = !cls || cls === "all" || rowText.includes(cls);
+      tr.style.display = matchQ && matchStg && matchCls ? "" : "none";
+    });
+  }
+
+  function populateFilterDropdowns(studentsArray) {
+    const stagesSet = new Set();
+    const classesSet = new Set();
+
+    const sourceList = Array.isArray(studentsArray) && studentsArray.length
+      ? studentsArray
+      : Array.isArray(window.students)
+      ? window.students
+      : [];
+
+    sourceList.forEach((stu) => {
+      const f = extractRecordFields(stu);
+      if (f.stage) stagesSet.add(f.stage);
+      if (f.className) classesSet.add(f.className);
+    });
+
+    ["attendance", "exams", "fees", "certificates"].forEach((secKey) => {
+      const src = getSectionSourceArray(secKey);
+      src.forEach((rec) => {
+        const f = extractRecordFields(rec);
+        if (f.stage) stagesSet.add(f.stage);
+        if (f.className) classesSet.add(f.className);
+      });
+    });
+
+    const stages = Array.from(stagesSet).sort((a, b) => a.localeCompare(b, "ar"));
+    const classes = Array.from(classesSet).sort((a, b) => a.localeCompare(b, "ar"));
+
+    document.querySelectorAll('.unified-search-bar select[data-role="stage"]').forEach((selectEl) => {
+      const currentVal = selectEl.value;
+      const optionsHtml =
+        '<option value="all">كل المراحل</option>' +
+        stages.map((st) => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join("");
+      selectEl.innerHTML = optionsHtml;
+      if (stages.includes(currentVal)) {
+        selectEl.value = currentVal;
+      }
+    });
+
+    document.querySelectorAll('.unified-search-bar select[data-role="class"]').forEach((selectEl) => {
+      const currentVal = selectEl.value;
+      const optionsHtml =
+        '<option value="all">كل الصفوف</option>' +
+        classes.map((cl) => `<option value="${escapeHtml(cl)}">${escapeHtml(cl)}</option>`).join("");
+      selectEl.innerHTML = optionsHtml;
+      if (classes.includes(currentVal)) {
+        selectEl.value = currentVal;
+      }
+    });
+  }
+
+  function applySearchForSection(sectionKey, containerEl) {
+    const currentFilters = sectionState[sectionKey] || { query: "", stage: "all", className: "all" };
+    const sourceData = getSectionSourceArray(sectionKey);
+    const filteredData = sourceData.filter((item) => matchesRecord(item, currentFilters));
+
+    const renderedViaFn = callSectionRenderIfExists(sectionKey, filteredData);
+    if (!renderedViaFn || sourceData.length === 0) {
+      filterDomRowsFallback(containerEl, currentFilters);
+    }
+  }
+
+  function buildSearchBarElement(sectionKey, containerEl) {
+    const barId = "unified-search-bar-" + sectionKey;
+    if (containerEl.querySelector("#" + barId)) {
+      return;
+    }
+
+    const bar = document.createElement("div");
+    bar.id = barId;
+    bar.className = "unified-search-bar";
+    bar.setAttribute("dir", "rtl");
+    bar.style.cssText = [
+      "display:flex",
+      "flex-wrap:wrap",
+      "gap:8px",
+      "align-items:center",
+      "margin:10px 0 14px 0",
+      "padding:10px 12px",
+      "background:#f8fafc",
+      "border:1px solid #cbd5e1",
+      "border-radius:8px"
+    ].join(";");
+
+    bar.innerHTML = [
+      '<input type="text" data-role="query" placeholder="بحث باسم الطالب أو رقم الهاتف..." ',
+      'style="flex:1 1 200px;min-width:180px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;" />',
+      '<select data-role="stage" ',
+      'style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;">',
+      '<option value="all">كل المراحل</option>',
+      "</select>",
+      '<select data-role="class" ',
+      'style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;">',
+      '<option value="all">كل الصفوف</option>',
+      "</select>",
+      '<button type="button" data-role="search-btn" ',
+      'style="padding:8px 16px;border:none;border-radius:6px;background:#2563eb;color:#ffffff;font-weight:600;cursor:pointer;">',
+      "بحث",
+      "</button>",
+      '<button type="button" data-role="reset-btn" ',
+      'style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#334155;cursor:pointer;">',
+      "إعادة تعيين",
+      "</button>"
+    ].join("");
+
+    containerEl.insertBefore(bar, containerEl.firstChild);
+
+    const inputQuery = bar.querySelector('[data-role="query"]');
+    const selectStage = bar.querySelector('[data-role="stage"]');
+    const selectClass = bar.querySelector('[data-role="class"]');
+    const btnSearch = bar.querySelector('[data-role="search-btn"]');
+    const btnReset = bar.querySelector('[data-role="reset-btn"]');
+
+    const runSearch = function () {
+      sectionState[sectionKey] = {
+        query: safeStr(inputQuery.value),
+        stage: safeStr(selectStage.value) || "all",
+        className: safeStr(selectClass.value) || "all"
+      };
+      applySearchForSection(sectionKey, containerEl);
+    };
+
+    if (btnSearch) {
+      btnSearch.addEventListener("click", runSearch);
+    }
+
+    if (inputQuery) {
+      inputQuery.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          runSearch();
+        }
+      });
+    }
+
+    if (selectStage) {
+      selectStage.addEventListener("change", runSearch);
+    }
+
+    if (selectClass) {
+      selectClass.addEventListener("change", runSearch);
+    }
+
+    if (btnReset) {
+      btnReset.addEventListener("click", function () {
+        if (inputQuery) inputQuery.value = "";
+        if (selectStage) selectStage.value = "all";
+        if (selectClass) selectClass.value = "all";
+        runSearch();
+      });
+    }
+  }
+
+  function findSectionElement(selectors) {
+    for (let i = 0; i < selectors.length; i += 1) {
+      const el = document.querySelector(selectors[i]);
+      if (el) return el;
+    }
+    return null;
+  }
+
+  function initUnifiedSearchSystem() {
+    UNIFIED_SEARCH_SECTIONS.forEach((sec) => {
+      const targetEl = findSectionElement(sec.selectors);
+      if (targetEl) {
+        buildSearchBarElement(sec.key, targetEl);
+      }
+    });
+    populateFilterDropdowns();
+  }
+
+  // إتاحة الدوال على window لاستدعائها بسهولة عند تحديث البيانات
+  window.initUnifiedSearchSystem = initUnifiedSearchSystem;
+  window.populateFilterDropdowns = populateFilterDropdowns;
+  window.filterSectionData = filterSectionData;
+  window.matchesStudentSearch = matchesRecord;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initUnifiedSearchSystem);
+  } else {
+    initUnifiedSearchSystem();
+  }
+})();

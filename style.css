@@ -1,0 +1,393 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg-page: #f4f7fb;
+  --bg-card: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-soft: #e2e8f0;
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --success: #059669;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  font-family: 'Cairo', sans-serif;
+  background: linear-gradient(135deg, #f4f7fb 0%, #eef2f7 100%);
+  color: var(--text-main);
+  min-height: 100vh;
+}
+
+.hidden { display: none !important; }
+.no-print { /* placeholder */ }
+
+.login-wrapper { max-width: 460px; margin: 32px auto; padding: 0 14px; }
+
+.lang-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.lang-btn {
+  padding: 8px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
+  background: #ffffff; font-family: 'Cairo', sans-serif; font-weight: 700;
+  cursor: pointer; transition: all 0.15s ease;
+}
+
+.lang-btn:hover, .lang-btn.active {
+  background: var(--primary); color: #ffffff; border-color: var(--primary);
+}
+
+.link-btn {
+  background: none; border: none; color: var(--primary);
+  font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; text-decoration: underline; padding: 0;
+}
+
+.link-btn:hover { color: var(--primary-dark); }
+
+.card-box {
+  background: var(--bg-card); border: 1px solid var(--border-soft);
+  border-radius: 16px; padding: 20px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  margin-bottom: 14px;
+}
+
+.login-title { text-align: center; font-size: 21px; font-weight: 800; margin: 0 0 4px 0; }
+.login-sub { text-align: center; font-size: 13px; color: var(--text-muted); margin: 0; }
+
+.school-logo-login {
+  width: 96px; height: 96px; object-fit: contain; border-radius: 18px;
+  border: 1px solid #e2e8f0; background: #ffffff; padding: 6px;
+  margin-bottom: 10px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.school-logo-side {
+  width: 68px; height: 68px; object-fit: contain; border-radius: 14px;
+  border: 1px solid #e2e8f0; background: #ffffff; padding: 4px;
+}
+
+.app-shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 250px; background: #ffffff; border-inline-end: 1px solid var(--border-soft);
+  padding: 16px 12px; flex-shrink: 0;
+}
+
+.nav-btn {
+  width: 100%; padding: 10px 12px; margin-bottom: 6px; border-radius: 10px;
+  border: 1px solid transparent; background: transparent;
+  font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 700;
+  color: var(--text-main); text-align: start; cursor: pointer;
+}
+
+.nav-btn:hover { background: #f1f5f9; }
+.nav-btn.active { background: #eff6ff; color: var(--primary-dark); border-color: #bfdbfe; }
+
+.main-area { flex: 1; padding: 16px 20px; overflow-x: hidden; }
+
+.top-bar {
+  background: #ffffff; border: 1px solid var(--border-soft);
+  border-radius: 14px; padding: 12px 16px;
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 12px; margin-bottom: 16px;
+}
+
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px; margin-bottom: 16px;
+}
+
+.kpi-card {
+  border-radius: 14px; padding: 15px; color: #ffffff;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+}
+
+.kpi-title { font-size: 13px; font-weight: 700; opacity: 0.95; }
+.kpi-val { font-size: 24px; font-weight: 800; margin: 4px 0; }
+.kpi-sub { font-size: 12px; opacity: 0.9; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.field input, .field select {
+  width: 100%; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid #cbd5e1; font-family: 'Cairo', sans-serif;
+  font-size: 14px; background: #ffffff;
+}
+
+.btn-primary {
+  background: var(--primary); color: #ffffff; border: none;
+  border-radius: 10px; padding: 9px 16px;
+  font-family: 'Cairo', sans-serif; font-weight: 700; cursor: pointer;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+
+.btn-secondary {
+  background: #ffffff; color: var(--text-main); border: 1px solid #cbd5e1;
+  border-radius: 10px; padding: 8px 14px;
+  font-family: 'Cairo', sans-serif; font-weight: 700; cursor: pointer;
+}
+
+.btn-danger {
+  background: #dc2626; color: #ffffff; border: none;
+  border-radius: 10px; padding: 8px 14px;
+  font-family: 'Cairo', sans-serif; font-weight: 700; cursor: pointer;
+}
+
+.table-wrap { width: 100%; overflow-x: auto; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 9px 10px; border-bottom: 1px solid var(--border-soft); text-align: start; white-space: nowrap; }
+th { background: #f8fafc; font-weight: 800; }
+
+.receipt-card {
+  border: 2px solid var(--success); border-radius: 14px;
+  padding: 16px; background: #f0fdf4; margin-top: 12px;
+}
+.cert-card {
+  border: 2px solid var(--primary-dark); border-radius: 14px;
+  padding: 18px; background: #ffffff; margin-top: 12px;
+}
+
+@media (max-width: 860px) {
+  .app-shell { flex-direction: column; }
+  .sidebar { width: 100%; border-inline-end: none; border-bottom: 1px solid var(--border-soft); }
+}
+
+@media print {
+  .sidebar, .top-bar, .no-print, .lang-bar, .nav-btn, .btn-primary, .btn-secondary, .btn-danger, .link-btn { display: none !important; }
+  body, .main-area { background: #ffffff !important; padding: 0 !important; }
+  .card-box { box-shadow: none !important; border: none !important; padding: 0 !important; }
+}
+/* =========================================
+   إعدادات الطباعة A4 وإخفاء العناصر
+   ========================================= */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  body {
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .sidebar,
+  aside,
+  .topbar,
+  header,
+  .no-print,
+  #navButtons,
+  .card-box:not(:has(#printableCert)) {
+    display: none !important;
+  }
+
+  #appView,
+  #contentArea,
+  main,
+  #certPreview {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  #printableCert {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 14px 18px !important;
+    border: 4px solid #2563eb !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    font-size: 12px !important;
+  }
+
+  #printableCert h1 {
+    font-size: 20px !important;
+    margin: 0 0 2px 0 !important;
+  }
+
+  #printableCert h2 {
+    font-size: 15px !important;
+    margin: 8px 0 0 0 !important;
+    padding: 3px 14px !important;
+  }
+
+  #printableCert h3 {
+    font-size: 14px !important;
+    margin: 0 0 8px 0 !important;
+  }
+
+  #printableCert img {
+    width: 64px !important;
+    height: 64px !important;
+    margin-bottom: 4px !important;
+  }
+
+  #printableCert table th,
+  #printableCert table td {
+    padding: 5px 8px !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+  }
+}
+}
+/* ==========================================================
+   Responsive Mobile & Tablet Layout — style.css
+   ========================================================== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrap table {
+  min-width: 620px;
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  /* تحويل التخطيط الرئيسي إلى عمودي على الموبايل */
+  #appView,
+  .app-shell,
+  .main-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+
+  /* الشريط الجانبي يصبح شريط تنقل أفقي قابل للتمرير أو شبكة مريحة */
+  .sidebar,
+  aside {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    position: static !important;
+    height: auto !important;
+    padding: 10px !important;
+    border-inline-end: none !important;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  #navButtons {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    justify-content: center;
+  }
+
+  #navButtons .nav-btn {
+    width: auto !important;
+    flex: 1 1 calc(50% - 8px);
+    min-width: 130px;
+    padding: 8px 10px !important;
+    font-size: 13px !important;
+    text-align: center !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* الشريط العلوي */
+  .topbar,
+  header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+
+  .topbar > div,
+  header > div {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+
+  /* المحتوى الرئيسي والبطاقات */
+  #contentArea,
+  main {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 10px !important;
+  }
+
+  .card-box {
+    padding: 12px !important;
+    margin-bottom: 12px !important;
+    border-radius: 10px !important;
+  }
+
+  /* تحويل الشبكات (grid-2, grid-3, grid-4) إلى عمود واحد على الموبايل */
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .kpi-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* منع تكبير المتصفح التلقائي عند لمس الحقول في iOS/Android */
+  input,
+  select,
+  textarea {
+    width: 100% !important;
+    font-size: 16px !important;
+    padding: 9px 10px !important;
+  }
+
+  button {
+    min-height: 38px;
+    font-size: 14px !important;
+  }
+
+  /* شاشة تسجيل الدخول */
+  #loginView .login-card,
+  #loginBox,
+  #forgotPassBox,
+  #recoveryResetBox {
+    width: 94% !important;
+    max-width: 420px !important;
+    margin: 16px auto !important;
+    padding: 18px !important;
+  }
+
+  /* الشهادة القابلة للطباعة */
+  #printableCert {
+    padding: 16px !important;
+    border-width: 4px !important;
+  }
+}
